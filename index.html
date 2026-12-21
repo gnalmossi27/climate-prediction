@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기후 요인 기반 기온 편차 예측</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f5fa;
+    color: #263449;
+}
+
+header {
+    background: linear-gradient(135deg, #153b68, #3479b9);
+    color: white;
+    text-align: center;
+    padding: 42px 15px;
+}
+
+header h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+}
+
+header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.panel {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.factor {
+    margin: 26px 0;
+}
+
+.factor-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.value {
+    font-weight: bold;
+    color: #2468ad;
+    white-space: nowrap;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #2878c7;
+    cursor: pointer;
+}
+
+button {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: #2468ad;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    padding: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #174e88;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    padding: 28px;
+    background: #eaf3ff;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.result h3 {
+    margin-top: 0;
+}
+
+.result-number {
+    font-size: 42px;
+    font-weight: bold;
+    color: #205da0;
+    margin: 15px 0;
+}
+
+.note {
+    color: #66758a;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+footer {
+    text-align: center;
+    color: #8792a2;
+    font-size: 13px;
+    padding: 25px;
+}
+
+@media(max-width: 550px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .result-number {
+        font-size: 34px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>기후 요인 기반 기온 편차 예측</h1>
+    <p>Multiple Linear Regression · Model G</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+
+<h2>기후 요인 설정</h2>
+<p>슬라이더를 움직여 기후 요인의 값을 설정해 보세요.</p>
+
+<!-- CO2 -->
+<div class="factor">
+    <div class="factor-top">
+        <label>이산화탄소 농도 (CO₂)</label>
+        <span class="value" id="co2Value"></span>
+    </div>
+    <input type="range" id="co2"
+        min="330" max="420" step="0.1" value="400">
+</div>
+
+<!-- TSI -->
+<div class="factor">
+    <div class="factor-top">
+        <label>총태양복사량 (TSI)</label>
+        <span class="value" id="tsiValue"></span>
+    </div>
+    <input type="range" id="tsi"
+        min="1360" max="1363" step="0.01" value="1361.5">
+</div>
+
+<!-- ONI -->
+<div class="factor">
+    <div class="factor-top">
+        <label>해양 니뇨 지수 (ONI)</label>
+        <span class="value" id="oniValue"></span>
+    </div>
+    <input type="range" id="oni"
+        min="-2" max="2" step="0.1" value="0">
+</div>
+
+<!-- SAOD -->
+<div class="factor">
+    <div class="factor-top">
+        <label>성층권 에어로졸 광학적 두께 (SAOD)</label>
+        <span class="value" id="saodValue"></span>
+    </div>
+    <input type="range" id="saod"
+        min="0" max="0.2" step="0.001" value="0.02">
+</div>
+
+<!-- Sea Ice -->
+<div class="factor">
+    <div class="factor-top">
+        <label>북극 9월 해빙 면적</label>
+        <span class="value" id="iceValue"></span>
+    </div>
+    <input type="range" id="ice"
+        min="3" max="8" step="0.1" value="5.5">
+</div>
+
+<!-- Water Vapor -->
+<div class="factor">
+    <div class="factor-top">
+        <label>대기 수증기량</label>
+        <span class="value" id="waterValue"></span>
+    </div>
+    <input type="range" id="water"
+        min="14" max="17" step="0.01" value="15">
+</div>
+
+<button onclick="predictTemperature()">
+    기온 편차 예측하기
+</button>
+
+<div class="result" id="result">
+    <h3>예측 결과</h3>
+    <div class="result-number" id="prediction"></div>
+    <p>Model G 예측 기온 편차</p>
+</div>
+
+<div class="note">
+    ※ 본 프로그램은 과거 기후 자료로 학습한 다중선형회귀모델을
+    이용한 통계적 예측 도구입니다.<br>
+    ※ 슬라이더의 범위는 예시 설정이며 실제 학습 자료의 범위와
+    측정 단위를 확인한 후 조정해야 합니다.
+</div>
+
+</div>
+</div>
+
+<footer>
+    Climate Prediction Project · Model G
+</footer>
+
+<script>
+
+// 슬라이더 값 표시
+function updateValues() {
+
+    document.getElementById("co2Value").textContent =
+        Number(document.getElementById("co2").value).toFixed(1) + " ppm";
+
+    document.getElementById("tsiValue").textContent =
+        Number(document.getElementById("tsi").value).toFixed(2);
+
+    document.getElementById("oniValue").textContent =
+        Number(document.getElementById("oni").value).toFixed(1);
+
+    document.getElementById("saodValue").textContent =
+        Number(document.getElementById("saod").value).toFixed(3);
+
+    document.getElementById("iceValue").textContent =
+        Number(document.getElementById("ice").value).toFixed(1);
+
+    document.getElementById("waterValue").textContent =
+        Number(document.getElementById("water").value).toFixed(2)
+        + " kg/m²";
+}
+
+// 슬라이더를 움직일 때마다 숫자 갱신
+document.querySelectorAll('input[type="range"]').forEach(slider => {
+    slider.addEventListener("input", updateValues);
+});
+
+// Model G 예측
+function predictTemperature() {
+
+    const co2 = Number(document.getElementById("co2").value);
+    const tsi = Number(document.getElementById("tsi").value);
+    const oni = Number(document.getElementById("oni").value);
+    const saod = Number(document.getElementById("saod").value);
+    const ice = Number(document.getElementById("ice").value);
+    const water = Number(document.getElementById("water").value);
+
+    // Model G 회귀식
+    const predicted =
+        -71.627882
+        + 0.008147 * co2
+        + 0.046618 * tsi
+        + 0.030583 * oni
+        - 1.851483 * saod
+        + 0.011502 * ice
+        + 0.369536 * water;
+
+    document.getElementById("prediction").textContent =
+        predicted.toFixed(4) + " °C";
+
+    document.getElementById("result").style.display = "block";
+}
+
+// 처음 값 표시
+updateValues();
+
+</script>
+
+</body>
+</html>
