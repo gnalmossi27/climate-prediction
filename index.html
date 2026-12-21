@@ -7,9 +7,7 @@
 <title>기후 요인 기반 기온 편차 예측</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -22,18 +20,10 @@ header {
     background: linear-gradient(135deg, #153b68, #3479b9);
     color: white;
     text-align: center;
-    padding: 42px 15px;
+    padding: 38px 15px;
 }
 
-header h1 {
-    margin: 0 0 12px;
-    font-size: 28px;
-}
-
-header p {
-    margin: 0;
-    opacity: 0.9;
-}
+header h1 { margin: 0 0 12px; }
 
 .container {
     max-width: 850px;
@@ -48,27 +38,26 @@ header p {
     box-shadow: 0 4px 18px rgba(0,0,0,0.06);
 }
 
-h2 {
-    margin-top: 0;
-    font-size: 22px;
-}
-
 .factor {
-    margin: 26px 0;
+    margin: 27px 0;
 }
 
 .factor-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 13px;
 }
 
-.value {
-    font-weight: bold;
+input[type="number"] {
+    width: 135px;
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
     color: #2468ad;
-    white-space: nowrap;
+    font-weight: bold;
 }
 
 input[type="range"] {
@@ -85,13 +74,15 @@ button {
     color: white;
     font-size: 17px;
     font-weight: bold;
-    padding: 16px;
+    padding: 15px;
     cursor: pointer;
-    margin-top: 15px;
+    margin-top: 12px;
 }
 
-button:hover {
-    background: #174e88;
+button:hover { background: #174e88; }
+
+.secondary {
+    background: #64748b;
 }
 
 .result {
@@ -103,12 +94,8 @@ button:hover {
     text-align: center;
 }
 
-.result h3 {
-    margin-top: 0;
-}
-
 .result-number {
-    font-size: 42px;
+    font-size: 40px;
     font-weight: bold;
     color: #205da0;
     margin: 15px 0;
@@ -117,29 +104,20 @@ button:hover {
 .note {
     color: #66758a;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
     margin-top: 20px;
 }
 
 footer {
     text-align: center;
     color: #8792a2;
-    font-size: 13px;
     padding: 25px;
 }
 
 @media(max-width: 550px) {
-    header h1 {
-        font-size: 23px;
-    }
-
-    .panel {
-        padding: 20px;
-    }
-
-    .result-number {
-        font-size: 34px;
-    }
+    .panel { padding: 18px; }
+    header h1 { font-size: 23px; }
+    .result-number { font-size: 32px; }
 }
 </style>
 </head>
@@ -152,74 +130,19 @@ footer {
 </header>
 
 <div class="container">
-
 <div class="panel">
 
 <h2>기후 요인 설정</h2>
-<p>슬라이더를 움직여 기후 요인의 값을 설정해 보세요.</p>
+<p>숫자를 직접 입력하거나 슬라이더를 움직여 값을 조절하세요.</p>
 
-<!-- CO2 -->
-<div class="factor">
-    <div class="factor-top">
-        <label>이산화탄소 농도 (CO₂)</label>
-        <span class="value" id="co2Value"></span>
-    </div>
-    <input type="range" id="co2"
-        min="330" max="420" step="0.1" value="400">
-</div>
-
-<!-- TSI -->
-<div class="factor">
-    <div class="factor-top">
-        <label>총태양복사량 (TSI)</label>
-        <span class="value" id="tsiValue"></span>
-    </div>
-    <input type="range" id="tsi"
-        min="1360" max="1363" step="0.01" value="1361.5">
-</div>
-
-<!-- ONI -->
-<div class="factor">
-    <div class="factor-top">
-        <label>해양 니뇨 지수 (ONI)</label>
-        <span class="value" id="oniValue"></span>
-    </div>
-    <input type="range" id="oni"
-        min="-2" max="2" step="0.1" value="0">
-</div>
-
-<!-- SAOD -->
-<div class="factor">
-    <div class="factor-top">
-        <label>성층권 에어로졸 광학적 두께 (SAOD)</label>
-        <span class="value" id="saodValue"></span>
-    </div>
-    <input type="range" id="saod"
-        min="0" max="0.2" step="0.001" value="0.02">
-</div>
-
-<!-- Sea Ice -->
-<div class="factor">
-    <div class="factor-top">
-        <label>북극 9월 해빙 면적</label>
-        <span class="value" id="iceValue"></span>
-    </div>
-    <input type="range" id="ice"
-        min="3" max="8" step="0.1" value="5.5">
-</div>
-
-<!-- Water Vapor -->
-<div class="factor">
-    <div class="factor-top">
-        <label>대기 수증기량</label>
-        <span class="value" id="waterValue"></span>
-    </div>
-    <input type="range" id="water"
-        min="14" max="17" step="0.01" value="15">
-</div>
+<div id="factors"></div>
 
 <button onclick="predictTemperature()">
     기온 편차 예측하기
+</button>
+
+<button class="secondary" onclick="resetValues()">
+    초기값으로 되돌리기
 </button>
 
 <div class="result" id="result">
@@ -229,68 +152,161 @@ footer {
 </div>
 
 <div class="note">
-    ※ 본 프로그램은 과거 기후 자료로 학습한 다중선형회귀모델을
-    이용한 통계적 예측 도구입니다.<br>
-    ※ 슬라이더의 범위는 예시 설정이며 실제 학습 자료의 범위와
-    측정 단위를 확인한 후 조정해야 합니다.
+※ 본 프로그램은 과거 기후 자료를 이용한 다중선형회귀모델입니다.<br>
+※ 입력값이 학습 자료의 범위를 벗어나면 예측의 신뢰도가 낮아질 수 있습니다.
 </div>
 
 </div>
 </div>
 
 <footer>
-    Climate Prediction Project · Model G
+Climate Prediction Project · Model G
 </footer>
 
 <script>
 
-// 슬라이더 값 표시
-function updateValues() {
+// 기후 요인 설정
+const factors = [
+    {
+        id: "co2",
+        name: "이산화탄소 농도 (CO₂)",
+        min: 330, max: 420, step: 0.0001,
+        value: 400, digits: 4, unit: "ppm"
+    },
+    {
+        id: "tsi",
+        name: "총태양복사량 (TSI)",
+        min: 1360, max: 1363, step: 0.0001,
+        value: 1361.5, digits: 4, unit: "W/m²"
+    },
+    {
+        id: "oni",
+        name: "해양 니뇨 지수 (ONI)",
+        min: -2, max: 2, step: 0.0001,
+        value: 0, digits: 4, unit: "°C"
+    },
+    {
+        id: "saod",
+        name: "성층권 에어로졸 광학적 두께 (SAOD)",
+        min: 0, max: 0.2, step: 0.0001,
+        value: 0.02, digits: 4, unit: ""
+    },
+    {
+        id: "ice",
+        name: "북극 9월 해빙 면적 (SeaIce)",
+        min: 3, max: 8, step: 0.0001,
+        value: 5.5, digits: 4, unit: ""
+    },
+    {
+        id: "water",
+        name: "대기 수증기량 (WaterVapor)",
+        min: 14, max: 17, step: 0.0001,
+        value: 15, digits: 4, unit: "kg/m²"
+    }
+];
 
-    document.getElementById("co2Value").textContent =
-        Number(document.getElementById("co2").value).toFixed(1) + " ppm";
+// 입력창과 슬라이더 생성
+const container = document.getElementById("factors");
 
-    document.getElementById("tsiValue").textContent =
-        Number(document.getElementById("tsi").value).toFixed(2);
+factors.forEach(f => {
 
-    document.getElementById("oniValue").textContent =
-        Number(document.getElementById("oni").value).toFixed(1);
+    const div = document.createElement("div");
+    div.className = "factor";
 
-    document.getElementById("saodValue").textContent =
-        Number(document.getElementById("saod").value).toFixed(3);
+    div.innerHTML = `
+        <div class="factor-top">
+            <label for="${f.id}Number"><b>${f.name}</b></label>
+            <input type="number"
+                id="${f.id}Number"
+                min="${f.min}"
+                max="${f.max}"
+                step="${f.step}"
+                value="${f.value}"
+                aria-label="${f.name} 숫자 입력">
+        </div>
 
-    document.getElementById("iceValue").textContent =
-        Number(document.getElementById("ice").value).toFixed(1);
+        <input type="range"
+            id="${f.id}Range"
+            min="${f.min}"
+            max="${f.max}"
+            step="${f.step}"
+            value="${f.value}"
+            aria-label="${f.name} 슬라이더">
+    `;
 
-    document.getElementById("waterValue").textContent =
-        Number(document.getElementById("water").value).toFixed(2)
-        + " kg/m²";
-}
+    container.appendChild(div);
 
-// 슬라이더를 움직일 때마다 숫자 갱신
-document.querySelectorAll('input[type="range"]').forEach(slider => {
-    slider.addEventListener("input", updateValues);
+    const number = document.getElementById(f.id + "Number");
+    const range = document.getElementById(f.id + "Range");
+
+    // 슬라이더 → 숫자 입력창
+    range.addEventListener("input", () => {
+        number.value = Number(range.value).toFixed(f.digits);
+    });
+
+    // 숫자 입력창 → 슬라이더
+    number.addEventListener("input", () => {
+        const value = Number(number.value);
+
+        if (
+            number.value !== "" &&
+            Number.isFinite(value) &&
+            value >= f.min &&
+            value <= f.max
+        ) {
+            range.value = value;
+        }
+    });
+
+    // 숫자 입력을 마쳤을 때 범위 확인
+    number.addEventListener("change", () => {
+        let value = Number(number.value);
+
+        if (number.value === "" || !Number.isFinite(value)) {
+            value = f.value;
+        }
+
+        value = Math.min(f.max, Math.max(f.min, value));
+
+        number.value = value.toFixed(f.digits);
+        range.value = value;
+    });
+
 });
 
-// Model G 예측
+// 예측 계산
 function predictTemperature() {
 
-    const co2 = Number(document.getElementById("co2").value);
-    const tsi = Number(document.getElementById("tsi").value);
-    const oni = Number(document.getElementById("oni").value);
-    const saod = Number(document.getElementById("saod").value);
-    const ice = Number(document.getElementById("ice").value);
-    const water = Number(document.getElementById("water").value);
+    const values = {};
+
+    for (const f of factors) {
+        const input = document.getElementById(f.id + "Number");
+        const value = Number(input.value);
+
+        if (
+            input.value === "" ||
+            !Number.isFinite(value) ||
+            value < f.min ||
+            value > f.max
+        ) {
+            alert(f.name + " 값을 " + f.min + "~" + f.max +
+                  " 범위에서 입력해 주세요.");
+            input.focus();
+            return;
+        }
+
+        values[f.id] = value;
+    }
 
     // Model G 회귀식
     const predicted =
         -71.627882
-        + 0.008147 * co2
-        + 0.046618 * tsi
-        + 0.030583 * oni
-        - 1.851483 * saod
-        + 0.011502 * ice
-        + 0.369536 * water;
+        + 0.008147 * values.co2
+        + 0.046618 * values.tsi
+        + 0.030583 * values.oni
+        - 1.851483 * values.saod
+        + 0.011502 * values.ice
+        + 0.369536 * values.water;
 
     document.getElementById("prediction").textContent =
         predicted.toFixed(4) + " °C";
@@ -298,8 +314,19 @@ function predictTemperature() {
     document.getElementById("result").style.display = "block";
 }
 
-// 처음 값 표시
-updateValues();
+// 초기값 복원
+function resetValues() {
+
+    factors.forEach(f => {
+        document.getElementById(f.id + "Number").value =
+            f.value.toFixed(f.digits);
+
+        document.getElementById(f.id + "Range").value =
+            f.value;
+    });
+
+    document.getElementById("result").style.display = "none";
+}
 
 </script>
 
